@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket.IO Client: Actions Channel</title>
+</head>
+<body>
+  <h1>Socket.IO Client</h1>
+  <input type="text" id="input" placeholder="Type a message..." />
+  <button onclick="sendMessage()">Send</button>
+  <div id="log"></div>
+
+  <script type="module">
+    import { io } from "https://esm.sh/socket.io-client@4.7.5";
+
+    const socket = io("http://localhost:8081");
+
+    socket.on("connect", () => {
+      console.log("Connected to server");
+      logToPage("Connected to server");
+    });
+
+    socket.on("actions", (msg) => {
+      console.log("Server responded:", msg);
+      logToPage(`Server: ${msg}`);
+    });
+
+    function sendMessage() {
+      const input = document.getElementById("input");
+      const message = input.value;
+      socket.emit("actions", message);
+      logToPage(`Client: ${message}`);
+      input.value = "";
+    }
+
+    function logToPage(text) {
+      const log = document.getElementById("log");
+      const entry = document.createElement("div");
+      entry.textContent = text;
+      log.appendChild(entry);
+    }
+ 
+    //make sendMessage accessible to button 'onClick' eventHandler
+    window.sendMessage = sendMessage;
+  </script>
+</body>
+</html>
